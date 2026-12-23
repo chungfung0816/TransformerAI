@@ -245,28 +245,41 @@ function drawGroupHint() {
   }
 }
 
+// Friends can only open links made on a public website.
+function isPublicAddress() {
+  return location.protocol === "https:" && !location.hostname.endsWith(".github.dev");
+}
+
 // Shows exactly what the invite link contains. The link needs all three parts.
 function drawInvite() {
-  const parts = { "Display name": state.name, Subjects: state.subjects.join(", "), "Free times": state.times.join(", ") };
+  const parts = { "display name": state.name, subjects: state.subjects.join(", "), "free times": state.times.join(", ") };
   $("link-preview").replaceChildren(...Object.entries(parts).flatMap(([label, value]) =>
     [make("dt", label), make("dd", value || "Not chosen yet")]));
 
-  const complete = Object.values(parts).every(Boolean);
-  $("link-box").hidden = !complete;
-  $("my-link").value = complete ? makeInviteLink(state) : "";
-  $("link-status").textContent = "";
-  if (!complete) {
-    $("link-status").textContent = "To get your link, add your display name, a subject and a free time at the top.";
-  } else if (location.protocol === "file:") {
-    $("link-status").textContent = "Friends can't open this link yet, because this copy is only on your device. It works once the site is online.";
-  }
+  const missing = Object.keys(parts).filter((label) => !parts[label]);
+  const complete = missing.length === 0;
+  $("need-details").hidden = complete;
+  $("missing").textContent = `Your link is almost ready. First add your ${new Intl.ListFormat("en").format(missing)} at the top of the page.`;
+  $("my-invite").hidden = !complete;
+  $("my-message").value = complete ? makeInviteMessage(state) : "";
+  $("copy-status").textContent = "";
+  $("address-warning").textContent = isPublicAddress() ? ""
+    : "This is a test copy of the site, so friends can't open this link. Copy the message from your public website instead.";
 }
 
 function drawFriends() {
+  const inOrbit = findMatches().map((match) => idOf(match.person));
   const rows = state.friends.map((friend) => {
     const row = make("article", "", "group");
     const text = make("div");
     text.append(make("h4", friend.name), make("p", friend.subjects.join(", ")), make("p", "Free: " + friend.times.join(", ")));
+    if (inOrbit.includes(idOf(friend))) {
+      const link = make("a", "See them in your orbit");
+      link.href = "#orbit";
+      text.append(link);
+    } else {
+      text.append(make("p", "Not in your orbit yet: you need a subject and a free time in common."));
+    }
     row.append(text, makeButton("Remove", () => {
       state.friends = state.friends.filter((other) => other.tag !== friend.tag);
       $("friend-status").textContent = `${friend.name} was removed.`;
@@ -393,23 +406,20 @@ $("clear").addEventListener("click", () => {
 });
 
 // Adds the friend in a link, or replaces them if they sent a newer link.
-function addFriend(link) {
-  const friend = readInviteLink(link);
+function addFriend(text) {
+  const friend = readInviteLink(text);
   let message;
   if (!friend) {
-    message = "That is not a complete StudyOrbit link. Ask your friend to copy it again.";
+    message = "There is no friend's link in that text. Ask your friend to fill in their details here, click Copy message, and send it to you.";
   } else if (friend.tag === state.tag) {
-    message = "That is your own link. Send it to a friend.";
+    message = "This is your own link, so it goes to your friend. In this box, paste the link your friend sends to you.";
   } else {
     state.friends = [...state.friends.filter((other) => other.tag !== friend.tag), friend];
     update();
-    const matched = findMatches().some((match) => match.person.tag === friend.tag);
-    message = matched
-      ? `${friend.name} is in your orbit. Send your link back so they can see you too.`
-      : `${friend.name} was added, but you don't share a subject and a free time yet.`;
+    message = `${friend.name} was added. If you haven't sent them your link yet, do step 1, so they can see you too.`;
   }
   $("friend-status").textContent = message;
-  return friend !== null;
+  return friend !== null && friend.tag !== state.tag;
 }
 
 // Runs when the page is opened from an invite link.
@@ -418,7 +428,7 @@ function openInvite() {
   addFriend(location.hash);
   // Clean the address, so reloading does not add a friend you removed.
   history.replaceState(null, "", location.pathname);
-  $("invite").scrollIntoView();
+  $("friend-status").scrollIntoView({ block: "center" });
 }
 window.addEventListener("hashchange", openInvite);
 
@@ -427,13 +437,29 @@ $("add-friend").addEventListener("submit", (event) => {
   if (addFriend($("friend-link").value)) $("friend-link").value = "";
 });
 
-$("copy-link").addEventListener("click", async () => {
+// A pretend friend, so you can try step 2 alone. They share your choices, so they always match.
+$("practice").addEventListener("click", () => {
+  $("friend-link").value = makeInviteLink({
+    name: "Practice Pal",
+    tag: "practice",
+    subjects: state.subjects.length ? state.subjects.slice(0, 2) : [SUBJECTS[0]],
+    times: state.times.length ? state.times.slice(0, 2) : [ALL_TIMES[0]],
+  });
+  $("friend-status").textContent = "This is a link from a pretend friend. Now click Add friend.";
+});
+
+$("fill-details").addEventListener("click", () => {
+  $("name").scrollIntoView({ block: "center" });
+  $("name").focus({ preventScroll: true });
+});
+
+$("copy-message").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText($("my-link").value);
-    $("link-status").textContent = "Link copied.";
+    await navigator.clipboard.writeText($("my-message").value);
+    $("copy-status").textContent = "Copied. Now paste it in a chat with your friend.";
   } catch {
-    $("my-link").select();
-    $("link-status").textContent = "Your browser blocked copying. The link is selected, so copy it yourself.";
+    $("my-message").select();
+    $("copy-status").textContent = "Your browser blocked copying. The message is selected, so copy it yourself.";
   }
 });
 

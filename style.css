@@ -122,17 +122,22 @@ legend, form label, .intro > label { font-weight: 700; padding: 0; margin-bottom
 .helper button { margin-top: 8px; }
 
 /* ---------- Invite a friend ---------- */
-.invite { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 56px; color: #fff; padding-block: 56px; }
-.invite h3 { margin-top: 24px; }
-.invite h4 { margin: 0; font-size: 18px; }
-.invite button { background: var(--paper); color: var(--ink); }
-.invite button:hover { background: #fff; }
-.invite dl { margin: 10px 0; }
-.invite dt { font-weight: 700; }
-.invite dd { margin: 0 0 8px; overflow-wrap: anywhere; }
-.invite label { display: block; font-weight: 700; margin: 20px 0 6px; }
-.invite [role="status"] { margin-top: 12px; }
-.invite .group { border-color: var(--sky-line); }
+.invite { color: #fff; padding-block: 56px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin-top: 24px; align-items: start; }
+.step { background: var(--card); color: var(--ink); border-radius: 18px; padding: 24px; }
+.step h3 { font-size: 24px; margin-bottom: 12px; }
+.step h4 { margin: 24px 0 6px; font-size: 18px; }
+.step .group h4 { margin: 0; }
+.step label { display: block; font-weight: 700; margin: 14px 0 6px; }
+.step button { margin-top: 12px; }
+.step .quiet { color: var(--ink); display: block; }
+.step [role="status"] { margin-top: 12px; font-weight: 500; }
+.step dl { margin: 0; }
+.step dt { font-weight: 700; }
+.step dt::first-letter { text-transform: uppercase; }
+.step dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+.step a { color: inherit; }
+textarea { display: block; width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 10px; resize: vertical; }
 #friends { margin-top: 10px; }
 .badge { background: var(--sky); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 14px; font-weight: 500; }
 

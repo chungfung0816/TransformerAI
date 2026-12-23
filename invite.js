@@ -19,16 +19,25 @@ function makeInviteLink(person) {
   return location.href.split(/[?#]/)[0] + "#" + details;
 }
 
+// The message a student sends. It asks for a link back, because each link works one way.
+function makeInviteMessage(person) {
+  return `Study with me on StudyOrbit! Open my link:\n${makeInviteLink(person)}\n\n`
+    + "Then add your name, subjects and free times there, and send me your link back.";
+}
+
 // Turns "0,1,1,99" back into names, ignoring repeats and anything not in the list.
 function readList(text, list) {
-  const positions = (text ?? "").split(",");
+  const positions = (text ?? "").match(/\d+/g) ?? [];
   return list.filter((item, index) => positions.includes(String(index)));
 }
 
-// Returns the friend in a link, or null if it is not a complete invite link.
+// Returns the friend in a link, or null if there is no complete invite link.
+// The text can be a whole message, so this looks for the link inside it.
 // Anyone can edit a link, so every part is checked before it is used.
-function readInviteLink(link) {
-  const details = new URLSearchParams(link.trim().split("#")[1]);
+function readInviteLink(text) {
+  const link = text.match(/#(friend=[^\s<>"]+)/);
+  if (!link) return null;
+  const details = new URLSearchParams(link[1]);
   const friend = {
     name: (details.get("friend") ?? "").trim().slice(0, MAX_NAME),
     tag: details.get("tag") ?? "",

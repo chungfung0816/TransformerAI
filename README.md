@@ -4,9 +4,6 @@ Find classmates who study the same subjects at the same times, and form a study 
 
 Made for Cosmo Hacks 2026. Theme: Tech for Student & Community Life.
 
-# here is the link
-https://chungfung0816.github.io/studyorbit/
-
 ## The problem
 
 Students who want to study together often don't know who else is taking the same subject and is free at the same time.
@@ -16,7 +13,7 @@ Students who want to study together often don't know who else is taking the same
 1. Pick your subjects and the times you are free.
 2. Classmates who fit appear as planets around you. The closer the planet, the more free time you share.
 3. Type what you are stuck on, in your own words. An AI model finds the closest study topics and the classmates who can help.
-4. Send a friend your invite link. When they open it, you appear in their orbit as a real person.
+4. Swap invite links with a friend, and you appear in each other's orbits as real people.
 5. Join a study group that fits, or start your own.
 
 ## Run it
@@ -37,7 +34,7 @@ There is no server or database. Your display name, subjects and free times are w
 
     index.html#friend=Sam&tag=k3x9qa&subjects=0,1&times=2,4
 
-The page shows what the link contains before you copy it. Anyone who has the link can read those details. The tag is random, and lets a newer link from the same person replace the old one. Each person sends their own link, because a link only works one way. See `invite.js`.
+The page shows what the link contains before you copy it. Anyone who has the link can read those details. The tag is random, and lets a newer link from the same person replace the old one. Each person sends their own link, because a link only works one way. To try it alone, use the practice link in step 2 of the page. See `invite.js`.
 
 ## How the AI works
 

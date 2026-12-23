@@ -72,32 +72,41 @@
 
     <!-- 3. Real friends, added through a link. See invite.js. -->
     <section id="invite" class="invite">
-      <div>
-        <h2>Study with real friends</h2>
-        <p class="note">Send your link to a friend. When they open it, you appear in their orbit. Ask for their link back to see them in yours.</p>
-        <h3>What your link shares</h3>
-        <dl id="link-preview"></dl>
-        <p class="note">The details are inside the link itself, so nothing is uploaded, but anyone who has the link can read them. It also holds a random tag, so a newer link replaces your old one.</p>
-        <div id="link-box">
-          <label for="my-link">Your link</label>
-          <div class="ask-row">
-            <input id="my-link" type="text" readonly>
-            <button id="copy-link" type="button">Copy link</button>
+      <h2>Study with real friends</h2>
+      <p class="note">You and your friend each have your own link. You swap them, and then you see each other in your orbits.</p>
+
+      <div class="steps">
+        <div class="step">
+          <h3>1. Send your link to a friend</h3>
+          <div id="need-details">
+            <p id="missing"></p>
+            <button id="fill-details" type="button">Go and fill it in</button>
           </div>
+          <div id="my-invite">
+            <label for="my-message">Message to send</label>
+            <textarea id="my-message" rows="6" readonly></textarea>
+            <button id="copy-message" type="button">Copy message</button>
+            <p id="copy-status" role="status"></p>
+            <p id="address-warning" class="note"></p>
+          </div>
+          <h4>What your link shares</h4>
+          <dl id="link-preview"></dl>
+          <p class="note">Anyone who has your link can read this. If you change it, send your link again. A random tag in the link lets the new one replace the old one.</p>
         </div>
-        <p id="link-status" role="status"></p>
-      </div>
-      <div>
-        <h3>Your friends</h3>
-        <div id="friends"></div>
-        <form id="add-friend">
-          <label for="friend-link">Add a friend's link</label>
-          <div class="ask-row">
-            <input id="friend-link" type="text" autocomplete="off" placeholder="Paste it here" required>
+
+        <div class="step">
+          <h3>2. Add your friend's link</h3>
+          <p>Your friend sends their own link back to you. Open it, or paste it here.</p>
+          <form id="add-friend">
+            <label for="friend-link">Your friend's link</label>
+            <input id="friend-link" type="text" autocomplete="off" placeholder="Paste what your friend sent you" required>
             <button type="submit">Add friend</button>
-          </div>
-        </form>
-        <p id="friend-status" role="status"></p>
+            <button id="practice" class="quiet" type="button">No link yet? Fill in a practice one</button>
+          </form>
+          <p id="friend-status" role="status"></p>
+          <h4>Your friends</h4>
+          <div id="friends"></div>
+        </div>
       </div>
     </section>
 
