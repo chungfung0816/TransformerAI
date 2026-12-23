@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>StudyOrbit</title>
+  <meta name="description" content="Find classmates who study the same subjects at the same times, and form a study group.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top">
+    <strong class="logo">StudyOrbit</strong>
+    <nav>
+      <a href="#ask">Ask</a>
+      <a href="#matches">Matches</a>
+      <a href="#groups">Groups</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. The student picks subjects and free times. The orbit updates live. -->
+    <section class="planner">
+      <div class="intro">
+        <h1>Find classmates who study when you do</h1>
+        <p>Pick your subjects and free times. The closer a classmate orbits, the more free time you share.</p>
+
+        <label for="name">Your first name</label>
+        <input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Optional">
+
+        <fieldset>
+          <legend>Your subjects</legend>
+          <div id="subjects" class="chips"></div>
+        </fieldset>
+      </div>
+
+      <div class="space">
+        <div id="orbit" class="orbit">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <div id="you" class="you">You</div>
+          <!-- script.js adds one planet per classmate here -->
+        </div>
+        <p id="summary" class="summary" role="status"></p>
+      </div>
+
+      <fieldset class="times">
+        <legend>Your free times</legend>
+        <div id="times"></div>
+        <button id="clear" class="quiet" type="button">Clear my choices</button>
+      </fieldset>
+    </section>
+
+    <!-- 2. The AI finds who can help with a question. See ai.js. -->
+    <section id="ask" class="ask">
+      <h2>What are you stuck on?</h2>
+      <p class="note">Ask in your own words. The AI looks for the meaning, not matching words, then finds classmates who can help.</p>
+      <form id="ask-form">
+        <label for="question">Your question</label>
+        <div class="ask-row">
+          <input id="question" type="text" maxlength="200" autocomplete="off" placeholder="My function keeps calling itself and never stops" required>
+          <button id="ask-button" type="submit">Find help</button>
+        </div>
+      </form>
+      <div id="examples" class="chips"></div>
+      <p id="ask-status" role="status">The first question downloads the AI model. After that it runs on your device, and your question is not sent anywhere.</p>
+      <div id="ask-results"></div>
+    </section>
+
+    <!-- 3. Everyone who matches, best match first. -->
+    <section id="matches" class="matches">
+      <h2>Your matches</h2>
+      <p class="note">These classmates are sample data, not real people.</p>
+      <div id="match-list"></div>
+    </section>
+
+    <!-- 4. Join a group, or start one. -->
+    <section id="groups" class="groups">
+      <div>
+        <h2>Your groups</h2>
+        <div id="my-groups"></div>
+
+        <h2>Groups that fit you</h2>
+        <p class="note">These are sample groups with your subjects, at times you are free.</p>
+        <div id="open-groups"></div>
+      </div>
+
+      <form id="new-group">
+        <h2>Start a group</h2>
+        <label for="group-subject">Subject</label>
+        <select id="group-subject" required></select>
+
+        <label for="group-time">Time</label>
+        <select id="group-time" required></select>
+
+        <label for="group-place">Meeting place</label>
+        <input id="group-place" type="text" maxlength="40" placeholder="Library, room 2" required>
+
+        <p id="group-hint" class="hint"></p>
+        <button type="submit">Start group</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>StudyOrbit is a prototype. Your choices are saved only in this browser. <a href="evaluate.html">See how the AI is tested</a></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="ai.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
