@@ -4,6 +4,10 @@ Find classmates who study the same subjects at the same times, and form a study 
 
 Made for Cosmo Hacks 2026. Theme: Tech for Student & Community Life.
 
+
+## go to link to try it out
+https://chungfung0816.github.io/studyorbit/
+
 ## The problem
 
 Students who want to study together often don't know who else is taking the same subject and is free at the same time.
