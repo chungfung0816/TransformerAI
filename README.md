@@ -13,7 +13,8 @@ Students who want to study together often don't know who else is taking the same
 1. Pick your subjects and the times you are free.
 2. Classmates who fit appear as planets around you. The closer the planet, the more free time you share.
 3. Type what you are stuck on, in your own words. An AI model finds the closest study topics and the classmates who can help.
-4. Join a study group that fits, or start your own.
+4. Send a friend your invite link. When they open it, you appear in their orbit as a real person.
+5. Join a study group that fits, or start your own.
 
 ## Run it
 
@@ -26,6 +27,14 @@ A classmate matches only if you share at least one subject **and** at least one 
     score = shared subjects x 2 + shared times
 
 The list of matches is sorted by score. The orbit distance uses shared times only: 4 or more is the inner ring, 2 or 3 is the middle ring, and 1 is the outer ring. See `findMatches` and `drawOrbit` in `script.js`.
+
+## How invite links work
+
+There is no server or database. Your display name, subjects and free times are written in the link, after the `#`:
+
+    index.html#friend=Sam&tag=k3x9qa&subjects=0,1&times=2,4
+
+The page shows what the link contains before you copy it. Anyone who has the link can read those details. The tag is random, and lets a newer link from the same person replace the old one. Each person sends their own link, because a link only works one way. See `invite.js`.
 
 ## How the AI works
 
@@ -55,16 +64,17 @@ These questions were written for this project by the same AI assistant that wrot
 | `index.html` | The page's structure |
 | `style.css` | Colours and layout |
 | `data.js` | Sample classmates, groups and study topics |
+| `invite.js` | Makes and reads invite links |
 | `ai.js` | The AI: loads the model and ranks topics |
 | `evaluate.html`, `evaluate.js` | Tests how accurate the AI is |
 | `script.js` | Matching, drawing the page, and clicks |
 
 ## What is not real yet
 
-The classmates and groups are sample data. Your choices are saved only in your own browser, so two students cannot see each other yet. The next step would be accounts and a shared database.
+The built-in classmates and groups are sample data. Friends added by link are real, but their details only change when they send a new link, and groups you start are not shared with them. A shared database would fix both.
 
 ## Tools and AI use
 
 Built with HTML, CSS, JavaScript and Transformers.js. The font is Outfit, from Google Fonts.
 
-Claude (an AI assistant by Anthropic) suggested the idea and the name, and wrote the first version of the code, the AI feature, the test questions and this README.
+Claude (an AI assistant by Anthropic) suggested the idea and the name, and wrote the first version of the code, the AI feature, the invite links, the test questions and this README.

@@ -24,7 +24,7 @@ h2 { font-size: 32px; line-height: 1.1; }
 h3 { font-size: 21px; line-height: 1.2; }
 
 /* Every full-width band shares the same side margins. */
-.top, .planner, .ask, .matches, .groups, footer {
+.top, .planner, .ask, .invite, .matches, .groups, footer {
   padding-inline: max(20px, calc((100vw - 1160px) / 2));
 }
 
@@ -99,6 +99,8 @@ legend, form label, .intro > label { font-weight: 700; padding: 0; margin-bottom
 .color-1 { --c: #8fd3c8; --shade: #66b3a7; }
 .color-2 { --c: #f5b8c4; --shade: #dc8e9e; }
 .color-3 { --c: #f6e2a6; --shade: #dcc07a; }
+.friend { --c: #fff; --shade: #cfdedd; }
+.friend i { outline: 3px solid var(--coral); }
 .away { opacity: 0; visibility: hidden; }
 
 /* ---------- Ask the AI ---------- */
@@ -118,6 +120,21 @@ legend, form label, .intro > label { font-weight: 700; padding: 0; margin-bottom
 .bar div { height: 100%; background: var(--sky); }
 .helper { padding-top: 12px; }
 .helper button { margin-top: 8px; }
+
+/* ---------- Invite a friend ---------- */
+.invite { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 56px; color: #fff; padding-block: 56px; }
+.invite h3 { margin-top: 24px; }
+.invite h4 { margin: 0; font-size: 18px; }
+.invite button { background: var(--paper); color: var(--ink); }
+.invite button:hover { background: #fff; }
+.invite dl { margin: 10px 0; }
+.invite dt { font-weight: 700; }
+.invite dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+.invite label { display: block; font-weight: 700; margin: 20px 0 6px; }
+.invite [role="status"] { margin-top: 12px; }
+.invite .group { border-color: var(--sky-line); }
+#friends { margin-top: 10px; }
+.badge { background: var(--sky); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 14px; font-weight: 500; }
 
 /* ---------- Matches ---------- */
 .matches { background: var(--paper); padding-block: 56px; }

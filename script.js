@@ -1,6 +1,6 @@
 // StudyOrbit: finds classmates who share your subjects AND your free times.
 // Order of this file: saved choices, matching, drawing the page, asking the AI, clicks.
-// The AI itself is in ai.js.
+// The AI itself is in ai.js, and invite links are made and read in invite.js.
 
 // ---------- Saved choices ----------
 
@@ -13,6 +13,8 @@ let state = {
   times: ["Mon Evening", "Tue Afternoon", "Wed Evening", "Sat Morning"],
   joined: [],    // ids of sample groups you joined
   myGroups: [],  // groups you started
+  friends: [],   // people whose invite link you added
+  tag: Math.random().toString(36).slice(2, 8), // marks your links as yours
 };
 
 try {
@@ -32,6 +34,16 @@ function save() {
 
 // ---------- Matching ----------
 
+// Real friends and sample classmates are matched in the same way.
+function everyone() {
+  return [...state.friends, ...CLASSMATES];
+}
+
+// A name is not enough to tell people apart, because two friends can share one.
+function idOf(person) {
+  return person.isFriend ? "friend-" + person.tag : person.name;
+}
+
 // Items that appear in both lists.
 function shared(listA, listB) {
   return listA.filter((item) => listB.includes(item));
@@ -40,11 +52,11 @@ function shared(listA, listB) {
 // A match needs at least one shared subject and one shared time.
 // Shared subjects count double, because the subject is the reason to meet.
 function findMatches() {
-  return CLASSMATES
+  return everyone()
     .map((person) => {
       const subjects = shared(person.subjects, state.subjects);
       const times = shared(person.times, state.times);
-      return { name: person.name, subjects, times, score: subjects.length * 2 + times.length };
+      return { person, subjects, times, score: subjects.length * 2 + times.length };
     })
     .filter((match) => match.subjects.length > 0 && match.times.length > 0)
     .sort((a, b) => b.score - a.score);
@@ -52,7 +64,7 @@ function findMatches() {
 
 // Classmates who study this subject and are free at this time.
 function whoCouldCome(subject, time) {
-  return CLASSMATES
+  return everyone()
     .filter((person) => person.subjects.includes(subject) && person.times.includes(time))
     .map((person) => person.name);
 }
@@ -106,12 +118,19 @@ function drawChoices() {
 
 // One planet per classmate, made once and then moved, so CSS can animate it.
 const planets = {};
-CLASSMATES.forEach((person, index) => {
-  const planet = makeButton("", () => showMatch(person.name), `planet color-${index % 4}`);
-  planet.append(make("i", person.name[0]), make("span", person.name));
-  planets[person.name] = planet;
-  $("orbit").append(planet);
-});
+
+function getPlanet(person) {
+  const id = idOf(person);
+  if (!planets[id]) {
+    const color = person.isFriend ? "friend" : `color-${CLASSMATES.indexOf(person) % 4}`;
+    planets[id] = makeButton("", () => showMatch(id), `planet ${color}`);
+    planets[id].append(make("i"), make("span"));
+    $("orbit").append(planets[id]);
+  }
+  planets[id].children[0].textContent = [...person.name][0];
+  planets[id].children[1].textContent = person.name;
+  return planets[id];
+}
 
 function drawOrbit(matches) {
   $("you").textContent = state.name || "You";
@@ -125,25 +144,33 @@ function drawOrbit(matches) {
 
     // Share the full circle evenly, so no two planets sit at the same angle.
     const angle = (index * 360 / matches.length - 60) * Math.PI / 180;
-    const planet = planets[match.name];
+    const planet = getPlanet(match.person);
     planet.style.left = 50 + distance * Math.cos(angle) + "%";
     planet.style.top = 50 + distance * Math.sin(angle) + "%";
     planet.classList.remove("away");
   });
 
   const count = matches.length;
+  const friendNote = matches.some((match) => match.person.isFriend) ? " White planets are your friends." : "";
   $("summary").textContent = count === 0
     ? "Nobody in your orbit yet. Add a subject or a free time."
-    : `${count} ${count === 1 ? "classmate" : "classmates"} in your orbit. Tap a planet for details.`;
+    : `${count} ${count === 1 ? "classmate" : "classmates"} in your orbit. Tap a planet for details.${friendNote}`;
+}
+
+// A person's name, with a "Friend" label for real people.
+function makeName(person, tag) {
+  const name = make(tag, person.name);
+  if (person.isFriend) name.append(" ", make("small", "Friend", "badge"));
+  return name;
 }
 
 function drawMatches(matches) {
   const cards = matches.map((match) => {
     const card = make("article", "", "match");
-    card.id = "match-" + match.name;
+    card.id = "match-" + idOf(match.person);
     card.tabIndex = -1;
     card.append(
-      make("h3", match.name),
+      makeName(match.person, "h3"),
       make("p", match.subjects.join(", "), "subject"),
       make("p", "Both free: " + match.times.join(", ")),
       makeButton("Plan a group", () => planGroup(match.subjects[0], match.times[0])),
@@ -200,10 +227,8 @@ function fillSelect(select, options) {
 }
 
 function drawGroupForm() {
-  // Sort times into week order, because you may tick them in any order.
-  const week = DAYS.flatMap((day) => PARTS.map((part) => `${day} ${part}`));
   fillSelect($("group-subject"), SUBJECTS.filter((subject) => state.subjects.includes(subject)));
-  fillSelect($("group-time"), week.filter((time) => state.times.includes(time)));
+  fillSelect($("group-time"), ALL_TIMES.filter((time) => state.times.includes(time)));
   drawGroupHint();
 }
 
@@ -220,6 +245,39 @@ function drawGroupHint() {
   }
 }
 
+// Shows exactly what the invite link contains. The link needs all three parts.
+function drawInvite() {
+  const parts = { "Display name": state.name, Subjects: state.subjects.join(", "), "Free times": state.times.join(", ") };
+  $("link-preview").replaceChildren(...Object.entries(parts).flatMap(([label, value]) =>
+    [make("dt", label), make("dd", value || "Not chosen yet")]));
+
+  const complete = Object.values(parts).every(Boolean);
+  $("link-box").hidden = !complete;
+  $("my-link").value = complete ? makeInviteLink(state) : "";
+  $("link-status").textContent = "";
+  if (!complete) {
+    $("link-status").textContent = "To get your link, add your display name, a subject and a free time at the top.";
+  } else if (location.protocol === "file:") {
+    $("link-status").textContent = "Friends can't open this link yet, because this copy is only on your device. It works once the site is online.";
+  }
+}
+
+function drawFriends() {
+  const rows = state.friends.map((friend) => {
+    const row = make("article", "", "group");
+    const text = make("div");
+    text.append(make("h4", friend.name), make("p", friend.subjects.join(", ")), make("p", "Free: " + friend.times.join(", ")));
+    row.append(text, makeButton("Remove", () => {
+      state.friends = state.friends.filter((other) => other.tag !== friend.tag);
+      $("friend-status").textContent = `${friend.name} was removed.`;
+      update();
+    }));
+    return row;
+  });
+  if (rows.length === 0) rows.push(make("p", "No friends added yet."));
+  $("friends").replaceChildren(...rows);
+}
+
 // Called after every change: save, then redraw everything that depends on it.
 function update() {
   save();
@@ -228,6 +286,8 @@ function update() {
   drawMatches(matches);
   drawGroups();
   drawGroupForm();
+  drawInvite();
+  drawFriends();
 }
 
 // ---------- Asking the AI ----------
@@ -246,10 +306,13 @@ function makeTopicCard(topic) {
   bar.firstChild.style.width = Math.max(0, topic.score) * 100 + "%";
   card.append(make("h3", topic.name), make("p", `${topic.subject}, similarity ${topic.score.toFixed(2)}`), bar);
 
-  CLASSMATES.filter((person) => person.canHelpWith.includes(topic.name)).forEach((person) => {
+  // Links don't say which topics a friend knows, so friends appear if they study the subject.
+  const helpers = everyone().filter((person) =>
+    person.isFriend ? person.subjects.includes(topic.subject) : person.canHelpWith.includes(topic.name));
+  helpers.forEach((person) => {
     const times = shared(person.times, state.times);
     const row = make("div", "", "helper");
-    row.append(make("b", person.name));
+    row.append(makeName(person, "b"));
     if (times.length > 0) {
       row.append(
         make("p", "Both free: " + times.join(", ")),
@@ -287,8 +350,8 @@ async function askAI() {
 
 // ---------- Clicks and typing ----------
 
-function showMatch(name) {
-  const card = $("match-" + name);
+function showMatch(id) {
+  const card = $("match-" + id);
   card.scrollIntoView({ block: "center" });
   card.focus({ preventScroll: true });
 }
@@ -329,6 +392,51 @@ $("clear").addEventListener("click", () => {
   update();
 });
 
+// Adds the friend in a link, or replaces them if they sent a newer link.
+function addFriend(link) {
+  const friend = readInviteLink(link);
+  let message;
+  if (!friend) {
+    message = "That is not a complete StudyOrbit link. Ask your friend to copy it again.";
+  } else if (friend.tag === state.tag) {
+    message = "That is your own link. Send it to a friend.";
+  } else {
+    state.friends = [...state.friends.filter((other) => other.tag !== friend.tag), friend];
+    update();
+    const matched = findMatches().some((match) => match.person.tag === friend.tag);
+    message = matched
+      ? `${friend.name} is in your orbit. Send your link back so they can see you too.`
+      : `${friend.name} was added, but you don't share a subject and a free time yet.`;
+  }
+  $("friend-status").textContent = message;
+  return friend !== null;
+}
+
+// Runs when the page is opened from an invite link.
+function openInvite() {
+  if (!location.hash.startsWith("#friend=")) return;
+  addFriend(location.hash);
+  // Clean the address, so reloading does not add a friend you removed.
+  history.replaceState(null, "", location.pathname);
+  $("invite").scrollIntoView();
+}
+window.addEventListener("hashchange", openInvite);
+
+$("add-friend").addEventListener("submit", (event) => {
+  event.preventDefault(); // stay on this page
+  if (addFriend($("friend-link").value)) $("friend-link").value = "";
+});
+
+$("copy-link").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("my-link").value);
+    $("link-status").textContent = "Link copied.";
+  } catch {
+    $("my-link").select();
+    $("link-status").textContent = "Your browser blocked copying. The link is selected, so copy it yourself.";
+  }
+});
+
 $("group-subject").addEventListener("change", drawGroupHint);
 $("group-time").addEventListener("change", drawGroupHint);
 
@@ -349,3 +457,4 @@ $("new-group").addEventListener("submit", (event) => {
 
 drawChoices();
 update();
+openInvite();

@@ -14,6 +14,7 @@
     <strong class="logo">StudyOrbit</strong>
     <nav>
       <a href="#ask">Ask</a>
+      <a href="#invite">Invite</a>
       <a href="#matches">Matches</a>
       <a href="#groups">Groups</a>
     </nav>
@@ -26,8 +27,8 @@
         <h1>Find classmates who study when you do</h1>
         <p>Pick your subjects and free times. The closer a classmate orbits, the more free time you share.</p>
 
-        <label for="name">Your first name</label>
-        <input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Optional">
+        <label for="name">Your display name</label>
+        <input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Shown on your invite link">
 
         <fieldset>
           <legend>Your subjects</legend>
@@ -69,14 +70,45 @@
       <div id="ask-results"></div>
     </section>
 
-    <!-- 3. Everyone who matches, best match first. -->
+    <!-- 3. Real friends, added through a link. See invite.js. -->
+    <section id="invite" class="invite">
+      <div>
+        <h2>Study with real friends</h2>
+        <p class="note">Send your link to a friend. When they open it, you appear in their orbit. Ask for their link back to see them in yours.</p>
+        <h3>What your link shares</h3>
+        <dl id="link-preview"></dl>
+        <p class="note">The details are inside the link itself, so nothing is uploaded, but anyone who has the link can read them. It also holds a random tag, so a newer link replaces your old one.</p>
+        <div id="link-box">
+          <label for="my-link">Your link</label>
+          <div class="ask-row">
+            <input id="my-link" type="text" readonly>
+            <button id="copy-link" type="button">Copy link</button>
+          </div>
+        </div>
+        <p id="link-status" role="status"></p>
+      </div>
+      <div>
+        <h3>Your friends</h3>
+        <div id="friends"></div>
+        <form id="add-friend">
+          <label for="friend-link">Add a friend's link</label>
+          <div class="ask-row">
+            <input id="friend-link" type="text" autocomplete="off" placeholder="Paste it here" required>
+            <button type="submit">Add friend</button>
+          </div>
+        </form>
+        <p id="friend-status" role="status"></p>
+      </div>
+    </section>
+
+    <!-- 4. Everyone who matches, best match first. -->
     <section id="matches" class="matches">
       <h2>Your matches</h2>
-      <p class="note">These classmates are sample data, not real people.</p>
+      <p class="note">Cards marked Friend are people whose link you added. The others are sample data, not real people.</p>
       <div id="match-list"></div>
     </section>
 
-    <!-- 4. Join a group, or start one. -->
+    <!-- 5. Join a group, or start one. -->
     <section id="groups" class="groups">
       <div>
         <h2>Your groups</h2>
@@ -110,6 +142,7 @@
 
   <script src="data.js"></script>
   <script src="ai.js"></script>
+  <script src="invite.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
